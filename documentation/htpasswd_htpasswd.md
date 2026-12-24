@@ -57,3 +57,10 @@ htpasswd '/etc/nginx/htpassword' do
   action :delete
 end
 ```
+
+The optional `owner` and `group` properties set the destination file's
+ownership. Existing ownership is retained when these properties are omitted.
+Set `create_parent true` to create a missing parent directory with
+`parent_mode` (default `0750`). Set `require_existing true` to require an
+existing regular file. Symbolic links and other non-regular destinations
+are rejected.

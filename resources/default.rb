@@ -11,12 +11,18 @@ property :type, String,
          equal_to: %w(md5 bcrypt sha1 plaintext crypt),
          default: 'md5'
 property :mode, String, default: '0640'
+property :owner, [String, Integer]
+property :group, [String, Integer]
+property :create_parent, [true, false], default: false
+property :parent_mode, String, default: '0750'
+property :require_existing, [true, false], default: false
 
 action_class do
   include Htpasswd::Cookbook::Helpers
 end
 
 action :add do
+  prepare_destination(new_resource, create: true)
   install_htauth_gem
 
   helper = self
@@ -37,6 +43,7 @@ action :add do
 end
 
 action :overwrite do
+  prepare_destination(new_resource, create: true)
   install_htauth_gem
 
   helper = self
@@ -52,6 +59,7 @@ action :overwrite do
 end
 
 action :delete do
+  prepare_destination(new_resource, create: false)
   install_htauth_gem
 
   helper = self
@@ -64,8 +72,5 @@ action :delete do
     only_if { helper.send(:htpasswd_user_exists?, htpasswd_resource) }
   end
 
-  file new_resource.file do
-    mode new_resource.mode
-    only_if { ::File.exist?(new_resource.file) }
-  end
+  fix_perms(new_resource, only_when_present: true)
 end
