@@ -75,12 +75,25 @@ module Htpasswd
         !user_entry(new_resource).nil?
       end
 
-      def htpasswd_user_set?(new_resource)
-        return false if user_entry(new_resource).nil?
-        if new_resource.type == 'plaintext'
-          new_resource.password == user_entry(new_resource).digest
+      def htpasswd_user_set?(resource)
+        matching_password?(user_entry(resource), resource)
+      end
+
+      def htpasswd_overwrite_satisfied?(resource)
+        file = existing_passwd_file(resource)
+        return false unless file
+
+        entries = passwd_entries(file)
+        entries.one? && matching_password?(file.fetch(resource.user), resource)
+      end
+
+      def matching_password?(entry, resource)
+        return false unless entry
+
+        if resource.type == 'plaintext'
+          resource.password == entry.digest
         else
-          user_entry(new_resource).authenticated?(new_resource.password)
+          entry.authenticated?(resource.password)
         end
       end
 
@@ -92,24 +105,54 @@ module Htpasswd
       end
 
       def htpasswd_add(new_resource)
-        require_htauth
-        pf = HTAuth::PasswdFile.new(new_resource.file)
-        pf.add_or_update(new_resource.user, new_resource.password, new_resource.type)
+        pf = existing_passwd_file(new_resource)
+        set_passwd_user(pf, new_resource)
         publish(new_resource, pf.contents)
       end
 
       def htpasswd_delete(new_resource)
-        require_htauth
-        pf = HTAuth::PasswdFile.new(new_resource.file)
+        pf = existing_passwd_file(new_resource)
+        if new_resource.protect_last_user && passwd_entries(pf).none? { |entry| entry.user != new_resource.user }
+          raise ArgumentError, 'Refusing to remove the final htpasswd account'
+        end
+
         pf.delete(new_resource.user)
         publish(new_resource, pf.contents)
       end
 
-      def user_entry(new_resource)
+      def htpasswd_update(resource)
+        file = existing_passwd_file(resource)
+        raise ArgumentError, 'The htpasswd account does not exist' unless file&.fetch(resource.user)
+
+        set_passwd_user(file, resource)
+        publish(resource, file.contents)
+      end
+
+      def set_passwd_user(file, resource)
+        # HTAuth changes an existing plaintext entry to crypt when updating it.
+        file.delete(resource.user) if resource.type == 'plaintext' && file.fetch(resource.user)
+        file.add_or_update(resource.user, resource.password, resource.type)
+      end
+
+      def user_entry(resource)
+        existing_passwd_file(resource)&.fetch(resource.user)
+      end
+
+      def existing_passwd_file(resource)
+        return unless destination_stat(resource)
+
         require_htauth
-        HTAuth::PasswdFile.new(new_resource.file).fetch(new_resource.user)
-      rescue StandardError
-        nil
+        file = HTAuth::PasswdFile.new(resource.file)
+        passwd_entries(file)
+        file
+      end
+
+      def passwd_entries(file)
+        file.contents.each_line.with_object([]) do |line, entries|
+          next if line.strip.empty? || line.start_with?('#')
+
+          entries << HTAuth::PasswdEntry.from_line(line)
+        end
       end
 
       def require_htauth
