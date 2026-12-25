@@ -5,7 +5,7 @@ require 'spec_helper'
 describe 'htpasswd' do
   platform 'ubuntu'
 
-  step_into :htpasswd
+  step_into :htpasswd, :htpasswd_install
 
   context 'add' do
     recipe do

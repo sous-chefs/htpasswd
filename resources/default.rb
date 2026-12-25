@@ -18,6 +18,7 @@ property :parent_mode, String, default: '0750'
 property :require_existing, [true, false], default: false
 property :create_only, [true, false], default: false
 property :protect_last_user, [true, false], default: false
+property :manage_htauth, [true, false], default: true
 
 action_class do
   include Htpasswd::Cookbook::Helpers
@@ -25,7 +26,9 @@ end
 
 action :add do
   prepare_destination(new_resource, create: true)
-  install_htauth_gem
+  htpasswd_install 'htauth' if new_resource.manage_htauth
+
+  require_htauth unless new_resource.manage_htauth
 
   helper = self
   htpasswd_resource = new_resource
@@ -52,7 +55,9 @@ end
 
 action :overwrite do
   prepare_destination(new_resource, create: true)
-  install_htauth_gem
+  htpasswd_install 'htauth' if new_resource.manage_htauth
+
+  require_htauth unless new_resource.manage_htauth
 
   helper = self
   htpasswd_resource = new_resource
@@ -69,7 +74,9 @@ end
 
 action :update do
   prepare_destination(new_resource, create: false)
-  install_htauth_gem
+  htpasswd_install 'htauth' if new_resource.manage_htauth
+
+  require_htauth unless new_resource.manage_htauth
 
   helper = self
   htpasswd_resource = new_resource
@@ -86,7 +93,9 @@ end
 
 action :delete do
   prepare_destination(new_resource, create: false)
-  install_htauth_gem
+  htpasswd_install 'htauth' if new_resource.manage_htauth
+
+  require_htauth unless new_resource.manage_htauth
 
   helper = self
   htpasswd_resource = new_resource

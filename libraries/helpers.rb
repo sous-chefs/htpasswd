@@ -8,17 +8,6 @@ module Htpasswd
     module Helpers
       private
 
-      def install_htauth_gem
-        build_essential 'htpasswd gem dependencies' do
-          action :install
-        end
-
-        chef_gem 'htauth' do
-          compile_time false
-          action :install
-        end
-      end
-
       def prepare_destination(resource, create:)
         destination_stat(resource)
 
@@ -158,7 +147,7 @@ module Htpasswd
       def require_htauth
         require 'htauth'
       rescue LoadError
-        raise "Missing gem 'htauth'. The htpasswd resource installs it before managing files."
+        raise "Missing or unloadable gem 'htauth'. Install it in Chef Ruby with htpasswd_install before managing files."
       end
     end
   end
