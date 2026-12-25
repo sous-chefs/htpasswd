@@ -27,3 +27,17 @@ htpasswd '/tmp/htpasswd-managed/credentials' do
   parent_mode '0710'
   mode '0600'
 end
+
+htpasswd '/tmp/htpasswd-account-mode' do
+  user 'test-user'
+  password 'first'
+  type 'plaintext'
+  create_only true
+end
+
+htpasswd '/tmp/htpasswd-account-mode' do
+  user 'test-user'
+  password 'updated'
+  type 'plaintext'
+  action :update
+end

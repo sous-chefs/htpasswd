@@ -64,3 +64,9 @@ Set `create_parent true` to create a missing parent directory with
 `parent_mode` (default `0750`). Set `require_existing true` to require an
 existing regular file. Symbolic links and other non-regular destinations
 are rejected.
+
+Use `create_only true` with `:add` to leave an existing account untouched.
+Use `:update` to change an existing account and fail if it is absent.
+`:overwrite` skips rewriting a file whose only account already matches.
+With `protect_last_user true`, `:delete` fails before removing the final
+account. Malformed or unreadable files cause account actions to fail.

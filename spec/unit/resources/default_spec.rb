@@ -38,6 +38,19 @@ describe 'htpasswd' do
     it { is_expected.to create_file('/tmp/overwrite').with(mode: '0644') }
   end
 
+  context 'updating an existing account' do
+    recipe do
+      htpasswd '/tmp/update' do
+        user 'foo'
+        password 'fixture'
+        action :update
+      end
+    end
+
+    it { is_expected.to run_ruby_block('update htpasswd user foo in /tmp/update') }
+    it { is_expected.to create_file('/tmp/update') }
+  end
+
   context 'delete when user is absent' do
     recipe do
       htpasswd '/tmp/delete' do

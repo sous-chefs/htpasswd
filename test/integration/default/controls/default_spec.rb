@@ -17,3 +17,7 @@ describe file '/tmp/htpasswd-managed/credentials' do
   its('group') { should eq 'root' }
   its('mode') { should cmp '0600' }
 end
+
+describe file '/tmp/htpasswd-account-mode' do
+  its('content') { should cmp "test-user:updated\n" }
+end
