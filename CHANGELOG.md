@@ -2,6 +2,15 @@
 
 This file is used to list changes made in each version of the htpasswd cookbook.
 
+## [3.1.0](https://github.com/sous-chefs/htpasswd/compare/v3.0.1...v3.1.0) (2026-12-25)
+
+
+### Features
+
+* add explicit htpasswd account lifecycle controls ([#101](https://github.com/sous-chefs/htpasswd/issues/101)) ([c6b5f9d](https://github.com/sous-chefs/htpasswd/commit/c6b5f9d5a87f3328ae238d638fd76baee63f2325))
+* manage htpasswd destination access and atomic writes ([#99](https://github.com/sous-chefs/htpasswd/issues/99)) ([177751d](https://github.com/sous-chefs/htpasswd/commit/177751dc16a52b9d91668d9f9f417d88c87bdaf9))
+* support managed and offline HTAuth installation ([#102](https://github.com/sous-chefs/htpasswd/issues/102)) ([f9d4f58](https://github.com/sous-chefs/htpasswd/commit/f9d4f58d0d78a7daf964499e12fce1733a497719))
+
 ## [3.0.1](https://github.com/sous-chefs/htpasswd/compare/v3.0.0...v3.0.1) (2026-07-09)
 
 
